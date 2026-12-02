@@ -1,21 +1,22 @@
 nneuroutil 0.2.0 (December 2, 2026)
-----------------------------------
+-----------------------------------
 
 Dependencies
 ^^^^^^^^^^^^
 
 * Added official support for Python 3.15.
-* Bumped minimum Python version to 3.12.
+* Bumped minimum Python version to 3.12. This also means we now require at
+  least PyTorch v2.5.
 
 Features
 ^^^^^^^^
 
 * Add a complex autograd-safe ``sign`` function.
-* Refactor activation functions. They not follow the functional ``flax`` style
+* Refactor activation functions. They now follow the functional ``flax`` style
   with thin wrappers when necessary.
 * Add generic zero-copy ``view_as_real`` and ``view_as_complex`` functions.
 * More efficient ``ComplexLinear`` layer when data is interleaved
-  (ones less GEMM).
+  (one less GEMM).
 * Add a general `RandomGenerator` interface that mostly follows the stateless
   ``jax`` design. This just supports the few things we require.
 * Add SIREN activation (just a sine).
