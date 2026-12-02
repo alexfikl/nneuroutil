@@ -1,3 +1,28 @@
+nneuroutil 0.2.0 (December 2, 2026)
+----------------------------------
+
+Dependencies
+^^^^^^^^^^^^
+
+* Added official support for Python 3.15.
+* Bumped minimum Python version to 3.12.
+
+Features
+^^^^^^^^
+
+* Add a complex autograd-safe ``sign`` function.
+* Refactor activation functions. They not follow the functional ``flax`` style
+  with thin wrappers when necessary.
+* Add generic zero-copy ``view_as_real`` and ``view_as_complex`` functions.
+* More efficient ``ComplexLinear`` layer when data is interleaved
+  (ones less GEMM).
+* Add a general `RandomGenerator` interface that mostly follows the stateless
+  ``jax`` design. This just supports the few things we require.
+* Add SIREN activation (just a sine).
+* Add gains for all supported activations: ``tanh``, ``silu``, etc.
+* Reduce peak memory usage in ``dmd`` and ``dmdc`` functions. Also remove
+  temporaries early, if possible.
+
 nneuroutil 0.1.0 (October 24, 2026)
 -----------------------------------
 
