@@ -24,7 +24,7 @@ log = logging.getLogger(__name__)
 
 @register_dataclass
 @dataclass(frozen=True)
-class DMDcBase(ABC, Generic[ScalarTypeT]):
+class DMDcBase(ABC, Generic[ScalarTypeT]):  # ruff: ignore[non-pep695-generic-class]
     """Base class for linear approximations with control in a lifted space.
 
     All states and control inputs are assumed to have their spatial/channel

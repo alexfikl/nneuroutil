@@ -5,15 +5,15 @@ from __future__ import annotations
 
 import os
 from dataclasses import Field
-from typing import Any, ClassVar, Protocol, TypeAlias, runtime_checkable
+from typing import Any, ClassVar, Protocol, TypeAliasType, runtime_checkable
 
 import numpy as np
-from typing_extensions import TypeAliasType, TypeVar
+from typing_extensions import TypeVar
 
 T = TypeVar("T")
 """An unbound invariant generic type variable."""
 
-PathLike: TypeAlias = os.PathLike[str] | str
+type PathLike = os.PathLike[str] | str
 """A union of types supported as paths."""
 
 # FIXME: maybe https://github.com/data-apis/array-api-typing will work some day.
@@ -170,7 +170,7 @@ ArrayND = TypeAliasType(
 )
 """A type alias for an n-dimensional array."""
 
-DTypeLike: TypeAlias = Any
+type DTypeLike = Any
 """A :class:`numpy.dtype` like object."""
 
 

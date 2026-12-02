@@ -23,7 +23,7 @@ log = logging.getLogger(__name__)
 
 @register_dataclass
 @dataclass(frozen=True)
-class DMDBase(ABC, Generic[ScalarTypeT]):
+class DMDBase(ABC, Generic[ScalarTypeT]):  # ruff: ignore[non-pep695-generic-class]
     """Base class for linear approximations of a dynamical system in a lifted space.
 
     All states are assumed to have their spatial dimension on the last axis,

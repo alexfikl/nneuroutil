@@ -341,7 +341,7 @@ def test_silu_gain() -> None:
     from nneuroutil.helpers import calculate_gain
 
     def silu(y: float) -> float:
-        return y * expit(y)
+        return y * expit(y)  # ty: ignore[no-matching-overload]
 
     # NOTE: y is standard normal, so the gain is 1 / E[silu(y)^2].
     value, _ = quad(lambda y: silu(y) ** 2 * normal_pdf(y), -np.inf, np.inf)
