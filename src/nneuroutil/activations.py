@@ -1,18 +1,6 @@
 # SPDX-FileCopyrightText: 2026 Alexandru Fikl <alexfikl@gmail.com>
 # SPDX-License-Identifier: MIT
 
-"""Backend-agnostic activation functions.
-
-All functions operate on arrays from any backend that implements the `Array
-API Standard <https://data-apis.org/array-api/latest>`__ (e.g. ``numpy``,
-``torch`` or ``jax``) and are dispatched using :mod:`array_api_compat`.
-
-Complex-valued functions expect arrays with a complex data type (e.g.
-``complex64`` or ``complex128``). Real-valued storage can be converted by the
-caller, for example with :func:`torch.view_as_complex` for an interleaved
-layout or by assembling the real and imaginary parts into a complex array.
-"""
-
 from __future__ import annotations
 
 import logging

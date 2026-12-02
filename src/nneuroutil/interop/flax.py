@@ -367,7 +367,9 @@ def quadratic_uniform(
     batch_axis: int | tuple[int, ...] = (),
     dtype: Any = None,
 ) -> Initializer:
-    """A uniform init that preserves variance through :func:`quadratic`."""
+    """A uniform init that preserves variance through
+    :func:`~nneuroutil.activations.quadratic`.
+    """
 
     return nnx.initializers.variance_scaling(
         scale=calculate_gain("quadratic"),
@@ -386,7 +388,9 @@ def quadratic_normal(
     batch_axis: int | tuple[int, ...] = (),
     dtype: Any = None,
 ) -> Initializer:
-    """A normal init that preserves variance through :func:`quadratic`."""
+    """A normal init that preserves variance through
+    :func:`~nneuroutil.activations.quadratic`.
+    """
     return nnx.initializers.variance_scaling(
         scale=calculate_gain("quadratic"),
         mode="fan_in",
@@ -406,7 +410,7 @@ def blended_quadratic_uniform(
     dtype: Any = None,
 ) -> Initializer:
     """A uniform init that preserves variance through
-    :func:`nneuroutil.activations.blended_quadratic`."""
+    :func:`~nneuroutil.activations.blended_quadratic`."""
 
     return nnx.initializers.variance_scaling(
         scale=calculate_gain("blended_quadratic", alpha=alpha),
@@ -427,7 +431,7 @@ def blended_quadratic_normal(
     dtype: Any = None,
 ) -> Initializer:
     """A normal init that preserves variance through
-    :func:`nneuroutil.activations.blended_quadratic`."""
+    :func:`~nneuroutil.activations.blended_quadratic`."""
     return nnx.initializers.variance_scaling(
         scale=calculate_gain("blended_quadratic", alpha=alpha),
         mode="fan_in",

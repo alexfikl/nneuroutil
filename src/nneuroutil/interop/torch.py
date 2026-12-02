@@ -841,10 +841,10 @@ def gather_model_signal_statistics(
 
     For complex dtypes, the input is a circularly-symmetric complex normal
     distribution with :math:`\mathbb{E}[\|z\|^2] = 1` and all tensors are
-    assumed to store complex values interleaved (see :func:`view_as_complex`).
-    The statistics are computed per complex entry: the mean is the modulus of
-    the complex mean, while the variance and second moment are computed from
-    :math:`\|z\|^2`.
+    assumed to store complex values interleaved (see
+    :func:`~nneuroutil.array_api_extras.view_as_complex`). The statistics are
+    computed per complex entry: the mean is the modulus of the complex mean,
+    while the variance and second moment are computed from :math:`\|z\|^2`.
 
     :returns: a dictionary with statistics for each module in the *model*. The
         names of the modules are expected to be unique, see

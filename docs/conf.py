@@ -237,6 +237,7 @@ custom_type_links = {
     "nnx.Param": ("flax", "flax.nnx.Param", "class"),
     # torch
     "nn.Module": ("torch", "torch.nn.Module", "class"),
+    # nneuroutil
 }
 # fmt: on
 

@@ -525,18 +525,17 @@ class RandomGenerator(ABC):
     """A backend-agnostic random number generator.
 
     Each generator wraps an opaque, backend-specific *key* that is created from
-    a seed by :meth:`from_seed`. The key is used to draw samples and can be
-    split into independent generators with :meth:`split` (e.g. for parallel or
-    per-object streams) or derived for indexed streams with :meth:`fold_in`
-    (e.g. one per epoch). This is heavily inspired by the :mod:`jax`
-    implementation.
+    a seed by :meth:`RandomGenerator.from_seed`. The key is used to draw
+    samples and can be split into independent generators with :meth:`split`
+    (e.g. for parallel or per-object streams) or derived for indexed streams
+    with :meth:`fold_in` (e.g. one per epoch). This is heavily inspired by the
+    ``jax`` implementation.
 
     The *key* and *device* are backend-specific, so generators should normally
-    be created with :meth:`from_seed` (or :func:`default_rng`) instead of
-    calling the constructor directly. Draws are fully reproducible for a given
-    key and backend, but the streams themselves are *not* interchangeable
-    between backends.
-    """
+    be created with :meth:`RandomGenerator.from_seed` (or :func:`default_rng`)
+    instead of calling the constructor directly. Draws are fully reproducible
+    for a given key and backend, but the streams themselves are *not*
+    interchangeable between backends."""
 
     key: Any
     device: Any
@@ -548,7 +547,7 @@ class RandomGenerator(ABC):
     @classmethod
     @abstractmethod
     def from_seed(cls, seed: int, device: Any = None) -> Self:
-        pass
+        """Create a generator from a given integer seed."""
 
     @abstractmethod
     def split(self, num: int = 2) -> tuple[Self, ...]:

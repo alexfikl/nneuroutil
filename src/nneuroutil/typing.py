@@ -17,6 +17,7 @@ type PathLike = os.PathLike[str] | str
 # Now, it seems pretty empty, so not sure it's worth doing more than this..
 
 ShapeT = TypeVar("ShapeT", bound=tuple[int, ...], default=tuple[Any, ...])
+"""An invariant type variable for array shapes (``tuple[int, ...]``)."""
 ShapeT_co = TypeVar(
     "ShapeT_co", bound=tuple[int, ...], default=tuple[Any, ...], covariant=True
 )
