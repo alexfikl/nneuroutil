@@ -22,12 +22,11 @@ maintainers = [
 authors = [
     { name = "Alexandru Fikl", email = "alexfikl@gmail.com" },
 ]
-requires-python = ">=3.11"
+requires-python = ">=3.12"
 classifiers = [
     "Development Status :: 4 - Beta",
     "Intended Audience :: Science/Research",
     "Programming Language :: Python :: 3 :: Only",
-    "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
     "Programming Language :: Python :: 3.14",
@@ -60,7 +59,6 @@ build.targets.wheel.packages = [ "src/nneuroutil" ]
 build.targets.sdist.exclude = [ "/.github", "/.ci", ".venv*", "docs/_build" ]
 
 [tool.ruff]
-target-version = "py311"
 line-length = 88
 preview = true
 lint.select = [
