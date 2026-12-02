@@ -18,7 +18,7 @@ from typing import TYPE_CHECKING, Any, NamedTuple
 import array_api_compat
 import numpy as np
 
-from nneuroutil.typing import Array1D, DataclassInstance, DataclassInstanceT
+from nneuroutil.typing import Array1D, DataclassInstance
 
 if TYPE_CHECKING:
     from types import TracebackType
@@ -632,7 +632,9 @@ class FuzzyChoiceAction(argparse.Action):
 _PENDING_JAX_REGISTER_DATACLASS = []
 
 
-def register_dataclass(cls: type[DataclassInstanceT]) -> type[DataclassInstanceT]:
+def register_dataclass[DataclassInstanceT: DataclassInstance](
+    cls: type[DataclassInstanceT],
+) -> type[DataclassInstanceT]:
     if "jax" in sys.modules:
         import jax
 

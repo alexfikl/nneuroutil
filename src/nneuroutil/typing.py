@@ -10,9 +10,6 @@ from typing import Any, ClassVar, Protocol, TypeAliasType, runtime_checkable
 import numpy as np
 from typing_extensions import TypeVar
 
-T = TypeVar("T")
-"""An unbound invariant generic type variable."""
-
 type PathLike = os.PathLike[str] | str
 """A union of types supported as paths."""
 
@@ -179,7 +176,3 @@ class DataclassInstance(Protocol):
     `typeshed <https://github.com/python/typeshed/blob/770724013de34af6f75fa444cdbb76d187b41875/stdlib/_typeshed/__init__.pyi#L329-L334>`__."""
 
     __dataclass_fields__: ClassVar[dict[str, Field[Any]]]
-
-
-DataclassInstanceT = TypeVar("DataclassInstanceT", bound=DataclassInstance)
-"""An invariant :class:`~typing.TypeVar` bound to :class:`DataclassInstance`."""

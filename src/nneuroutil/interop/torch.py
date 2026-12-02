@@ -8,7 +8,7 @@ import math
 from collections.abc import Callable, Generator
 from contextlib import contextmanager
 from functools import partial
-from typing import Any, Literal, NamedTuple, TypeVar
+from typing import Any, Literal, NamedTuple
 
 import torch
 import torch.utils._pytree as pytree  # ruff:ignore[import-private-name]
@@ -762,9 +762,6 @@ class TorchMemoryTracker(MemoryTracker):
 # {{{ DeviceCheckMode
 
 
-R = TypeVar("R")
-
-
 class DeviceMismatchError(RuntimeError):
     """Error raised when a Tensor's device does not match the expected one."""
 
@@ -786,7 +783,7 @@ class DeviceCheckMode(TorchDispatchMode):
 
         self.device = torch.device(device)
 
-    def __torch_dispatch__(  # ruff:ignore[bad-dunder-method-name]
+    def __torch_dispatch__[R](  # ruff:ignore[bad-dunder-method-name]
         self,
         func: Callable[..., R],
         types: tuple[type, ...],
