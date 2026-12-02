@@ -4,7 +4,7 @@ editables==0.6
     # via -r .ci/requirements-build.in
 hatchling==1.33.0
     # via -r .ci/requirements-build.in
-packaging==26.3
+packaging==26.4
     # via
     #   hatchling
     #   wheel
@@ -16,7 +16,7 @@ pluggy==1.7.0
     # via hatchling
 setuptools==84.2.1
     # via -r .ci/requirements-build.in
-tomlkit==0.15.2
+tomlkit==0.15.3
     # via hatchling
 trove-classifiers==2026.9.21.13
     # via hatchling
