@@ -447,7 +447,7 @@ def test_bias() -> None:
 
 
 @pytest.mark.parametrize("bias", [True, False])
-def test_complex_linear(bias: bool) -> None:  # ruff:ignore[boolean-type-hint-positional-argument]
+def test_complex_linear(bias: bool) -> None:  # ruff:ignore[boolean-annotated-positional-parameter]
     from nneuroutil.interop.torch import ComplexLinear
 
     in_features = 4
@@ -473,7 +473,7 @@ def test_complex_linear(bias: bool) -> None:  # ruff:ignore[boolean-type-hint-po
 
     # Let's also check with a custom dtype object that supports to_real()
     class MockDtype:
-        def to_real(self) -> torch.dtype:  # ruff:ignore[no-self-use]
+        def to_real(self) -> torch.dtype:  # ruff:ignore[unused-self]
             return torch.float32
 
     mod_custom_dtype = ComplexLinear(
@@ -483,7 +483,7 @@ def test_complex_linear(bias: bool) -> None:  # ruff:ignore[boolean-type-hint-po
 
 
 @pytest.mark.parametrize("bias", [True, False])
-def test_complex_linear_interleave(bias: bool) -> None:  # ruff:ignore[boolean-type-hint-positional-argument]
+def test_complex_linear_interleave(bias: bool) -> None:  # ruff:ignore[boolean-annotated-positional-parameter]
     from nneuroutil.interop.torch import ComplexLinear
 
     in_features = 4

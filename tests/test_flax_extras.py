@@ -130,7 +130,7 @@ def test_bias() -> None:
 
 
 @pytest.mark.parametrize("bias", [True, False])
-def test_complex_linear(bias: bool) -> None:  # ruff:ignore[boolean-type-hint-positional-argument]
+def test_complex_linear(bias: bool) -> None:  # ruff:ignore[boolean-annotated-positional-parameter]
     from nneuroutil.interop.flax import ComplexLinear
 
     in_features = 4
@@ -167,7 +167,7 @@ def test_complex_linear(bias: bool) -> None:  # ruff:ignore[boolean-type-hint-po
 
 
 @pytest.mark.parametrize("bias", [True, False])
-def test_complex_linear_interleave(bias: bool) -> None:  # ruff:ignore[boolean-type-hint-positional-argument]
+def test_complex_linear_interleave(bias: bool) -> None:  # ruff:ignore[boolean-annotated-positional-parameter]
     from nneuroutil.interop.flax import ComplexLinear
 
     in_features = 4

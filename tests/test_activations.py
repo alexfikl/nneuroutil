@@ -104,7 +104,7 @@ def test_siren_gain_invalid() -> None:
 
 
 @pytest.mark.parametrize("interleaved", [False, True])
-def test_complex_from_real(xp: Any, interleaved: bool) -> None:  # ruff: ignore[boolean-type-hint-positional-argument]
+def test_complex_from_real(xp: Any, interleaved: bool) -> None:  # ruff: ignore[boolean-annotated-positional-parameter]
     rng = np.random.default_rng(seed=42)
     z = z_complex(xp, rng)
     z_np = np.asarray(z)
@@ -125,7 +125,7 @@ def test_complex_from_real(xp: Any, interleaved: bool) -> None:  # ruff: ignore[
 
 
 @pytest.mark.parametrize("interleaved", [False, True])
-def test_apply_complex(xp: Any, interleaved: bool) -> None:  # ruff: ignore[boolean-type-hint-positional-argument]
+def test_apply_complex(xp: Any, interleaved: bool) -> None:  # ruff: ignore[boolean-annotated-positional-parameter]
     rng = np.random.default_rng(seed=42)
     z = z_complex(xp, rng)
     z_np = np.asarray(z)

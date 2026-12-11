@@ -787,7 +787,7 @@ def calculate_gain(nonlinearity: str, **kwargs: float) -> float:
         scale = 4.0
     else:  # ruff: ignore[collapsible-else-if]
         # NOTE: https://docs.pytorch.org/docs/2.12/nn.init.html
-        if nonlinearity in {"linear", "identity"}:  # ruff: ignore[if-with-same-arms]
+        if nonlinearity in {"linear", "identity"}:  # ruff: ignore[if-with-identical-branches]
             scale = 1.0
         elif nonlinearity in {"conv1d", "conv2d", "conv3d"}:
             scale = 1.0

@@ -166,7 +166,7 @@ class ComplexCardioid(nnx.Module):
         )
 
 
-class zReLU(nnx.Module):  # ruff:ignore[invalid-class-name]
+class zReLU(nnx.Module):  # ruff:ignore[non-camel-case-class-name]
     """A wrapper around :func:`~nneuroutil.activations.zrelu`."""
 
     interleaved: bool

@@ -30,7 +30,7 @@ log = logging.getLogger(__name__)
 class Quadratic(nn.Module):
     """A wrapper around :func:`~nneuroutil.activations.quadratic`."""
 
-    def forward(self, x: torch.Tensor) -> torch.Tensor:  # ruff:ignore[no-self-use]
+    def forward(self, x: torch.Tensor) -> torch.Tensor:  # ruff:ignore[unused-self]
         """Define the computation performed at every call."""
         return activations.quadratic(x)
 
@@ -285,7 +285,7 @@ class ComplexCardioid(nn.Module):
         )
 
 
-class zReLU(nn.Module):  # ruff:ignore[invalid-class-name]
+class zReLU(nn.Module):  # ruff:ignore[non-camel-case-class-name]
     r"""A wrapper around :func:`~nneuroutil.activations.zrelu`."""
 
     interleaved: bool

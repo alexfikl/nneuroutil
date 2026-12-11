@@ -148,7 +148,7 @@ class ReducedDMD(DMDBase[ScalarTypeT]):
         return xp.einsum("...j,ij->...i", xhat, self.A)
 
 
-def _fast_XmT_Y(  # ruff: ignore[invalid-function-name]
+def _fast_XmT_Y(  # ruff: ignore[non-lowercase-function-name]
     X: Array2D[ScalarTypeT], Y: Array2D[ScalarTypeT], *, xp: Any
 ) -> Array2D[ScalarTypeT]:
     # NOTE: compute ``X^H @ Y`` while conjugating the smaller operand.

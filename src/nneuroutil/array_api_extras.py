@@ -316,7 +316,7 @@ def histogram(
     x: Array1D[np.floating[Any]],
     bins: int,
     *,
-    range: tuple[float, float] | None = None,  # ruff: ignore[builtin-argument-shadowing]
+    range: tuple[float, float] | None = None,  # ruff: ignore[builtin-parameter-shadowing]
     density: bool = False,
     fallback: bool = False,
     xp: Any = None,
