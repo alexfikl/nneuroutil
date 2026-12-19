@@ -34,9 +34,10 @@ SPDX-License-Identifier = "CC0-1.0"
 path = [
     ".readthedocs.yml",
     "docs/*.rst",
+    "docs/_static/*.svg",
     "docs/api/*.rst",
-    "docs/notes/*.rst",
     "docs/justfile",
+    "docs/notes/*.rst",
 ]
 precedence = "aggregate"
 SPDX-FileCopyrightText = "2026 Alexandru Fikl <alexfikl@gmail.com>"
