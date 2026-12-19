@@ -266,6 +266,7 @@ class TicTocTimer:
     t_total: float = field(default=0.0, init=False)
     t_avg: float = field(default=0.0, init=False)
     t_sqr: float = field(default=0.0, init=False)
+    t_min: float = field(default=0.0, init=False)
 
     def tic(self) -> None:
         """Start the timer."""
@@ -284,6 +285,7 @@ class TicTocTimer:
         self.t_avg += delta0 / self.n_calls
         delta1 = self.t_wall - self.t_avg
         self.t_sqr += delta0 * delta1
+        self.t_min = min(self.t_min, self.t_wall)
 
         return self.t_wall
 
