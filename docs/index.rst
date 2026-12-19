@@ -4,6 +4,14 @@ nneuroutil: utilities for neuroscience
 .. toctree::
     :maxdepth: 2
     :hidden:
+    :caption: Getting Started
+
+    installation
+    tutorials
+
+.. toctree::
+    :maxdepth: 2
+    :hidden:
     :caption: API Reference
 
     api/array_api_extras
