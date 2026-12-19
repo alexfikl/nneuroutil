@@ -13,12 +13,6 @@ import numpy as np
 from rich.table import Table
 from scipy.integrate import solve_ivp
 
-from nneuroutil.dmd import (
-    DenseDMD,
-    build_dense_dmd,
-    fit_residual,
-    relative_forecast_error,
-)
 from nneuroutil.helpers import TicTocTimer, set_up_logging, stringify_table
 from nneuroutil.typing import Array1D, Array2D
 
@@ -78,20 +72,8 @@ class Benchmark(NamedTuple):
     x: Array2D[np.floating[Any]]
     error_forecast: float
     error_residual: float
-    t_min_build: float
+    t_min_fit: float
     t_min_predict: float
-
-
-def fit_dmd(
-    y1: Array2D[np.floating[Any]], y2: Array2D[np.floating[Any]], *, xp: Any = None
-) -> DenseDMD:
-    return build_dense_dmd(y1, y2, method="ridge", xp=xp)
-
-
-def predict_dmd(
-    model: DenseDMD, x0: Array1D[np.floating[Any]], maxit: int
-) -> Array2D[np.floating[Any]]:
-    return model.predict(x0, maxit, full=True)
 
 
 def benchmark(
@@ -100,26 +82,57 @@ def benchmark(
     *,
     xp: Any,
     block_until_ready: Callable[[Any], Any],
-    fit: Callable[..., DenseDMD] = fit_dmd,
-    predict: Callable[..., Array2D[np.floating[Any]]] = predict_dmd,
     nrepeats: int = 16,
 ) -> Benchmark:
+    # [tutorial-jax-start]
+    from nneuroutil.dmd import (
+        DenseDMD,
+        build_dense_dmd,
+        fit_residual,
+        relative_forecast_error,
+    )
+
+    def fit_dmd(
+        Y1: Array2D[np.floating[Any]], Y2: Array2D[np.floating[Any]], *, xp: Any = None
+    ) -> DenseDMD:
+        return build_dense_dmd(Y1, Y2, method="ridge", xp=xp)
+
+    def predict_dmd(
+        model: DenseDMD, Y0: Array1D[np.floating[Any]], maxit: int
+    ) -> Array2D[np.floating[Any]]:
+        return model.predict(Y0, maxit, full=True)
+
+    if array_api_compat.is_jax_namespace(xp):
+        fit = jax.jit(fit_dmd, static_argnames=("xp",))
+        predict = jax.jit(predict_dmd, static_argnames=("maxit",))
+    else:
+        fit = fit_dmd
+        predict = predict_dmd
+
+    # [tutorial-jax-end]
+
+    # [tutorial-benchmark-start]
     ticker = TicTocTimer()
 
+    # Fit the given snapshots using DMD
     model = fit(Y1, Y2, xp=xp)
     block_until_ready(model.A)
 
+    # Time the fitting algorithm
     for _ in range(nrepeats):
         ticker.tic()
         tmp_model = fit(Y1, Y2, xp=xp)
         block_until_ready(tmp_model.A)
         ticker.toc()
-    t_min_build = 1.0e3 * ticker.t_min
+    t_min_fit = 1.0e3 * ticker.t_min
 
     ticker = TicTocTimer()
+
+    # Rollout over the original horizon to determine accuracy
     result = predict(model, Y1[0], horizon)
     block_until_ready(result)
 
+    # Time the rollout algorithm
     for _ in range(nrepeats):
         ticker.tic()
         tmp = predict(model, Y1[0], horizon)
@@ -127,10 +140,12 @@ def benchmark(
         ticker.toc()
     t_min_predict = 1.0e3 * ticker.t_min
 
+    # Compute on-step and full rollout errors
     error_residual = fit_residual(model, Y1, Y2, xp=xp).item()  # ty: ignore[missing-attribute]
     error_forecast = relative_forecast_error(model, Y1, result)[-1].item()
 
-    return Benchmark(result, error_forecast, error_residual, t_min_build, t_min_predict)
+    # [tutorial-benchmark-end]
+    return Benchmark(result, error_forecast, error_residual, t_min_fit, t_min_predict)
 
 
 results = {}
@@ -157,8 +172,6 @@ else:
         jax.device_put(X2),
         xp=array_api_compat.array_namespace(jnp.zeros(0)),
         block_until_ready=jax.block_until_ready,
-        fit=jax.jit(fit_dmd, static_argnames=("xp",)),
-        predict=jax.jit(predict_dmd, static_argnames=("maxit",)),
     )
 
 try:
@@ -186,7 +199,7 @@ for name, bench in results.items():
         name,
         f"{bench.error_residual:9.5e}",
         f"{bench.error_forecast:9.5e}",
-        f"{bench.t_min_build:9.3f}",
+        f"{bench.t_min_fit:9.3f}",
         f"{bench.t_min_predict:9.3f}",
     )
 
@@ -228,7 +241,7 @@ with figure(dirname / "tutorial_dmd_timing", overwrite=True) as fig:
     x = np.arange(len(backends))
     width = 0.35
 
-    times = np.array([r.t_min_build for r in results.values()])
+    times = np.array([r.t_min_fit for r in results.values()])
     ax.bar(x - width / 2, times, width, label="Fit")
 
     times = np.array([r.t_min_predict for r in results.values()])
