@@ -23,14 +23,32 @@ interesting for the DMD fit, we add 1% Gaussian noise to the snapshots. DMD is
 then fitted to these consecutive snapshots using the ridge method implemented
 by :func:`nneuroutil.dmd.build_dense_dmd`.
 
-Backends
-~~~~~~~~
+Basic Usage
+~~~~~~~~~~~
 
-This tutorial is meant to highlight how the same code runs over multiple
-backends. This is mainly achieved through the `Array API Standard
+Given the noisy snapshot matrix ``X_noisy`` of shape ``(nsnapshots, 2)``, we can
+fit a DMD model and forecast forward with
+
+.. code-block:: python
+
+    from nneuroutil.dmd import build_dense_dmd
+
+    model = build_dense_dmd(X_noisy, method="ridge")
+    forecast = model.predict(X_noisy[0], nsnapshots - 1, full=True)
+
+When the second snapshot matrix is omitted, ``build_dense_dmd`` forms it from
+consecutive rows of ``X_noisy``. The ``full=True`` argument returns the initial
+state together with all intermediate forecast states.
+
+This is all the code you need if your data is already on the right backend.
+In the following, we will look at how the same code works across backends.
+This is mainly achieved through the `Array API Standard
 <https://data-apis.org/array-api/latest/>`__ and the `array-api-compat
 <https://github.com/data-apis/array-api-compat>`__ helper library that
 handles any additional small differences.
+
+DMD Across Backends
+~~~~~~~~~~~~~~~~~~~
 
 We will showcase the following backends with different features:
 
@@ -39,24 +57,14 @@ We will showcase the following backends with different features:
   with JIT (Just-In-Time) capabilities.
 * `PyTorch <https://pytorch.org/>`__ (version 2.15.0): provides a GPU implementation.
 
-For reference, this example was run on:
+For reference, this example was run on ``nneuroutil`` version 0.2.0 and an **AMD
+Ryzen AI 9 HX 370** CPU with a **Radeon 890M** integrated GPU (gfx1150, with ROCm
+10.2). To see how the code behaves over these backends, we set up a little
+benchmark.
 
-* **nneuroutil**: version 0.2.0.
-* **CPU**: AMD Ryzen AI 9 HX 370.
-* **GPU**: AMD Radeon 890M (gfx1150, with ROCm 10.2).
-
-Benchmark
-~~~~~~~~~
-
-To see how the code behaves over these backends, we set up a little benchmark.
-This benchmark has two roles:
-
-1. Fit the snapshots obtained from the Duffing oscillator using DMD.
-2. Time the implementation to eyeball the performance of each backend.
-
-The benchmark uses the following functions to perform the DMD fit and rollout.
+The benchmark uses the previous functions to perform the DMD fit and rollout.
 Using the JIT with JAX requires a bit of setup through :func:`jax.jit`. The
-code below creates some wrappers that can then be cleanly jitted.
+code below creates the needed wrappers that can then be cleanly jitted.
 
 .. literalinclude:: ../examples/tutorial-dmd-forecast.py
     :language: python
@@ -84,12 +92,12 @@ avoided. The complete script, including the backend setup, is available at
 :download:`examples/tutorial-dmd-forecast.py
 <../examples/tutorial-dmd-forecast.py>`.
 
-Results
-~~~~~~~
+Forecasting Performance
+~~~~~~~~~~~~~~~~~~~~~~~
 
 All available backends produce the same fit residual and final forecast error
 up to floating-point precision. The phase portrait below compares the reference
-trajectory with the NumPy DMD results:
+trajectory with the NumPy DMD results.
 
 .. figure:: _static/tutorial_dmd_forecast.svg
     :width: 75%
@@ -101,7 +109,7 @@ trajectory with the NumPy DMD results:
 
 The DMD forecast follows the reference trajectory closely despite being fitted
 to noisy snapshots. The next plot compares the minimum fit and prediction times
-for each backend:
+for each backend.
 
 .. figure:: _static/tutorial_dmd_timing.svg
     :width: 75%

@@ -140,7 +140,7 @@ def benchmark(
         ticker.toc()
     t_min_predict = 1.0e3 * ticker.t_min
 
-    # Compute on-step and full rollout errors
+    # Compute one-step and full forecast errors
     error_residual = fit_residual(model, Y1, Y2, xp=xp).item()  # ty: ignore[missing-attribute]
     error_forecast = relative_forecast_error(model, Y1, result)[-1].item()
 
