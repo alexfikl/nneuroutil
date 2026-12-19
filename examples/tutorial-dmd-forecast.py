@@ -95,8 +95,10 @@ def predict_dmd(
 
 
 def benchmark(
-    xp: Any,
+    Y1,
+    Y2,
     *,
+    xp: Any,
     block_until_ready: Callable[[Any], Any],
     fit: Callable[..., DenseDMD] = fit_dmd,
     predict: Callable[..., Array2D[np.floating[Any]]] = predict_dmd,
@@ -104,8 +106,6 @@ def benchmark(
 ) -> Benchmark:
     ticker = TicTocTimer()
 
-    Y1 = xp.asarray(X1)
-    Y2 = xp.asarray(X2)
     model = fit(Y1, Y2, xp=xp)
     block_until_ready(model.A)
 
@@ -135,7 +135,9 @@ def benchmark(
 
 results = {}
 results["numpy"] = benchmark(
-    array_api_compat.array_namespace(np.zeros(0)),
+    X1,
+    X2,
+    xp=array_api_compat.array_namespace(np.zeros(0)),
     block_until_ready=lambda x: None,
 )
 
@@ -151,7 +153,9 @@ else:
     set_jax_config()
 
     results["jax"] = benchmark(
-        array_api_compat.array_namespace(jnp.zeros(0)),
+        jax.device_put(X1),
+        jax.device_put(X2),
+        xp=array_api_compat.array_namespace(jnp.zeros(0)),
         block_until_ready=jax.block_until_ready,
         fit=jax.jit(fit_dmd, static_argnames=("xp",)),
         predict=jax.jit(predict_dmd, static_argnames=("maxit",)),
@@ -166,7 +170,9 @@ else:
 
     with torch_default_device("cuda"):
         results["torch"] = benchmark(
-            array_api_compat.array_namespace(torch.zeros(0)),
+            torch.from_numpy(X1),
+            torch.from_numpy(X2),
+            xp=array_api_compat.array_namespace(torch.zeros(0)),
             block_until_ready=block_until_ready,
         )
 
