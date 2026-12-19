@@ -664,6 +664,32 @@ def kaiming_normal_(
 # }}}
 
 
+# {{{ block_until_ready
+
+
+def block_until_ready(x: torch.Tensor) -> torch.Tensor:
+    """Block until all work queued on the tensor's device is complete."""
+
+    device = x.device
+    if device.type == "cpu":
+        pass
+    elif device.type == "cuda":
+        torch.cuda.synchronize(device)
+    elif device.type == "xpu":
+        torch.xpu.synchronize(device)
+    elif device.type == "mtia":
+        torch.mtia.synchronize(device)
+    elif device.type == "mps":
+        torch.mps.synchronize()
+    else:
+        raise NotImplementedError(f"unsupported device type: {device.type!r}")
+
+    return x
+
+
+# }}}
+
+
 # {{{ available_devices
 
 
