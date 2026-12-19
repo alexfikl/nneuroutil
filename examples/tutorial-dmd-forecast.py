@@ -13,6 +13,12 @@ import numpy as np
 from rich.table import Table
 from scipy.integrate import solve_ivp
 
+from nneuroutil.dmd import (
+    DenseDMD,
+    build_dense_dmd,
+    fit_residual,
+    relative_forecast_error,
+)
 from nneuroutil.helpers import TicTocTimer, set_up_logging, stringify_table
 from nneuroutil.typing import Array1D, Array2D
 
@@ -70,48 +76,61 @@ horizon = nsnapshots - 1
 
 class Benchmark(NamedTuple):
     x: Array2D[np.floating[Any]]
+    error_forecast: float
     error_residual: float
-    error_forecast: Array1D[np.floating[Any]]
     t_min_build: float
     t_min_predict: float
+
+
+def fit_dmd(
+    y1: Array2D[np.floating[Any]], y2: Array2D[np.floating[Any]], *, xp: Any = None
+) -> DenseDMD:
+    return build_dense_dmd(y1, y2, method="ridge", xp=xp)
+
+
+def predict_dmd(
+    model: DenseDMD, x0: Array1D[np.floating[Any]], maxit: int
+) -> Array2D[np.floating[Any]]:
+    return model.predict(x0, maxit, full=True)
 
 
 def benchmark(
     xp: Any,
     *,
-    block_until_ready: Callable[[Array2D[np.floating[Any]]], None],
+    block_until_ready: Callable[[Any], Any],
+    fit: Callable[..., DenseDMD] = fit_dmd,
+    predict: Callable[..., Array2D[np.floating[Any]]] = predict_dmd,
     nrepeats: int = 16,
 ) -> Benchmark:
-
-    from nneuroutil.dmd import build_dense_dmd, fit_residual, relative_forecast_error
-
     ticker = TicTocTimer()
 
     Y1 = xp.asarray(X1)
     Y2 = xp.asarray(X2)
-    model = build_dense_dmd(Y1, Y2, method="ridge", xp=xp)
+    model = fit(Y1, Y2, xp=xp)
+    block_until_ready(model.A)
 
     for _ in range(nrepeats):
         ticker.tic()
-        tmp_model = build_dense_dmd(Y1, Y2, method="ridge", xp=xp)
+        tmp_model = fit(Y1, Y2, xp=xp)
         block_until_ready(tmp_model.A)
         ticker.toc()
     t_min_build = 1.0e3 * ticker.t_min
 
     ticker = TicTocTimer()
-    result = model.predict(Y1[0], horizon, full=True)
+    result = predict(model, Y1[0], horizon)
+    block_until_ready(result)
 
     for _ in range(nrepeats):
         ticker.tic()
-        tmp = model.predict(Y1[0], horizon, full=True)
+        tmp = predict(model, Y1[0], horizon)
         block_until_ready(tmp)
         ticker.toc()
     t_min_predict = 1.0e3 * ticker.t_min
 
-    error_residual = np.asarray(fit_residual(model, Y1, Y2, xp=xp)).item()
-    error_forecast = np.asarray(relative_forecast_error(model, Y1, result))
+    error_residual = fit_residual(model, Y1, Y2, xp=xp).item()  # ty: ignore[missing-attribute]
+    error_forecast = relative_forecast_error(model, Y1, result)[-1].item()
 
-    return Benchmark(result, error_residual, error_forecast, t_min_build, t_min_predict)
+    return Benchmark(result, error_forecast, error_residual, t_min_build, t_min_predict)
 
 
 results = {}
@@ -127,9 +146,15 @@ except ImportError:
 else:
     import jax.numpy as jnp
 
+    from nneuroutil.interop.flax import set_jax_config
+
+    set_jax_config()
+
     results["jax"] = benchmark(
         array_api_compat.array_namespace(jnp.zeros(0)),
-        block_until_ready=lambda x: None if x is None else jax.block_until_ready(x),
+        block_until_ready=jax.block_until_ready,
+        fit=jax.jit(fit_dmd, static_argnames=("xp",)),
+        predict=jax.jit(predict_dmd, static_argnames=("maxit",)),
     )
 
 try:
@@ -137,25 +162,24 @@ try:
 except ImportError:
     log.warning("Skipping 'torch': package is not installed.")
 else:
-    results["torch"] = benchmark(
-        array_api_compat.array_namespace(torch.zeros(0)),
-        block_until_ready=lambda x: (
-            None
-            if x is None
-            else (torch.cuda.synchronize(x.device) if x.device.type == "cuda" else None)
-        ),
-    )
+    from nneuroutil.interop.torch import block_until_ready, torch_default_device
+
+    with torch_default_device("cuda"):
+        results["torch"] = benchmark(
+            array_api_compat.array_namespace(torch.zeros(0)),
+            block_until_ready=block_until_ready,
+        )
 
 # }}}
 
 # {{{ table
 
-table = Table("backend", "fit residual", "final error", "fit [ms]", "forecast [ms]")
+table = Table("Backend", "Residual", "Final Error", "Fit (ms)", "Predict (ms)")
 for name, bench in results.items():
     table.add_row(
         name,
         f"{bench.error_residual:9.5e}",
-        f"{bench.error_forecast[-1]:9.5e}",
+        f"{bench.error_forecast:9.5e}",
         f"{bench.t_min_build:9.3f}",
         f"{bench.t_min_predict:9.3f}",
     )
